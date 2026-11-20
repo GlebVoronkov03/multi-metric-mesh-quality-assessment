@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLER-HQ MOS · админ</title>
+  <link rel="stylesheet" href="/static/css/kiosk.css">
+</head>
+<body>
+  <header>
+    <h1>PLER-HQ MOS · администратор</h1>
+    <div class="meta"><a href="/" style="color:#b8c0cc">киоск респондента</a></div>
+  </header>
+  <div class="screen">
+    <div class="card" id="login-box">
+      <form id="login-form">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password">
+        <div class="actions" style="margin-top:1rem"><button type="submit">Войти</button></div>
+        <p class="error hint" id="login-err"></p>
+      </form>
+    </div>
+    <div class="card admin-wide hidden" id="admin-box">
+      <label for="mode">Режим показа (один на сессию)</label>
+      <select id="mode">
+        <option value="auto">A — автоповорот 360° / 12 с</option>
+        <option value="interactive">B — мышь, связанные камеры</option>
+      </select>
+      <div class="row">
+        <div>
+          <label for="n_pairs">Пар в сессии (15–20)</label>
+          <input id="n_pairs" type="number" min="15" max="20" value="18">
+        </div>
+        <div>
+          <label for="seed">Seed (пусто = случайный)</label>
+          <input id="seed" type="number" placeholder="случайный">
+        </div>
+      </div>
+      <p>Методы</p>
+      <div class="slug-grid" id="methods">
+        <label><input type="checkbox" value="Decimation" checked> LOD / QEM</label>
+        <label><input type="checkbox" value="Noise" checked> Шум</label>
+        <label><input type="checkbox" value="Smoothing" checked> Сглаживание</label>
+        <label><input type="checkbox" value="Combined" checked> Гибрид</label>
+      </div>
+      <p>Ступени</p>
+      <div class="slug-grid" id="levels">
+        <label><input type="checkbox" value="2" checked> 2</label>
+        <label><input type="checkbox" value="4" checked> 4</label>
+        <label><input type="checkbox" value="6" checked> 6</label>
+        <label><input type="checkbox" value="8" checked> 8</label>
+        <label><input type="checkbox" value="10" checked> 10</label>
+      </div>
+      <p>Эталоны в пуле рандомизации</p>
+      <div id="slugs"></div>
+      <div class="actions" style="margin-top:1.2rem">
+        <button type="button" id="save" class="accent">Сохранить</button>
+      </div>
+      <p class="hint" id="save-msg"></p>
+    </div>
+  </div>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

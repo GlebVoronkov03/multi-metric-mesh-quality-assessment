@@ -1,0 +1,83 @@
+# Python / env
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pler_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Runtime / generated
+generated/
+results/
+*.log
+data/uploads/**
+!data/uploads/.gitkeep
+
+# ML checkpoints (downloaded by setup)
+models/checkpoints/**
+!models/checkpoints/.gitkeep
+*.pth
+*.pt
+
+# Third-party source clones (setup clones them); keep committed bin/ and README
+third_party/hybridmqa/
+third_party/fmqm/
+third_party/geodesicpsim/**
+!third_party/geodesicpsim/bin/
+!third_party/geodesicpsim/bin/**
+third_party/pcqm/**
+!third_party/pcqm/bin/
+!third_party/pcqm/bin/**
+!third_party/README.md
+
+# Large / non-smoke QV spheres (full set is local or copied manually)
+data/qv_sphere/Sphere_2.obj
+data/qv_sphere/Sphere_3.obj
+data/qv_sphere/Sphere_4.obj
+data/qv_sphere/Sphere_5.obj
+data/qv_sphere/Sphere_6.obj
+data/qv_sphere/Sphere_7.obj
+data/qv_sphere/Sphere_9.obj
+data/qv_sphere/Sphere_10.obj
+data/qv_sphere/Sphere_11.obj
+data/qv_sphere/Sphere_12.obj
+data/qv_sphere/Sphere_13.obj
+
+# Oversized HQ meshes (GitHub 100 MB limit)
+data/high_quality/bust.obj
+data/high_quality/Рельеф.obj
+
+# Presentation / scratch assets
+docs/pptx_assets/_tmp_ascii/
+docs/pptx_assets/_preview/
+docs/_ieee_assets/
+
+# One-off / local context (not part of the product)
+cursor_context_*.md
+fix_indent.py
+fix_kiosk.py
+fix_server.py
+fix_server2.py
+
+# User dataset folder keeps only placeholder
+DataBase/**
+!DataBase/.gitkeep
+
+# Misc
+*.zip
+*.rar
+.streamlit/secrets.toml

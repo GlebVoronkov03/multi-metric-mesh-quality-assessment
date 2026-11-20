@@ -1,0 +1,10 @@
+admin_password: pler
+orbit_seconds: 12
+yaw_degrees: 360
+camera_elevation_deg: 18
+default_n_pairs: 18
+min_pairs: 15
+max_pairs: 20
+practice_slug: cube
+practice_method: Noise
+practice_level: 2

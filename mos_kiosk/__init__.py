@@ -1,0 +1,1 @@
+"""PLER-HQ MOS kiosk."""

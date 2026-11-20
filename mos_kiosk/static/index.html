@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLER-HQ MOS</title>
+  <link rel="stylesheet" href="/static/css/kiosk.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/static/vendor/three.module.js?v=1",
+      "three/addons/": "/static/vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <h1>PLER-HQ · оценка сходства геометрии</h1>
+    <div class="meta" id="hdr-meta"></div>
+  </header>
+
+  <div class="screen" id="screen-intro">
+    <div class="card">
+      <p>Слева — эталон, справа — другая модель. Оцените, насколько правая <strong>похожа по форме</strong> на левую. Текстур нет, это нормально.</p>
+      <p id="mode-hint" class="hint"></p>
+      <form id="form-intro" action="#" method="post">
+        <div class="row">
+          <div>
+            <label for="age">Возраст</label>
+            <input id="age" type="number" min="18" max="99" required>
+          </div>
+          <div>
+            <label for="sex">Пол</label>
+            <select id="sex">
+              <option value="">не указан</option>
+              <option value="f">ж</option>
+              <option value="m">м</option>
+              <option value="x">другое</option>
+            </select>
+          </div>
+        </div>
+        <label for="exp">Опыт 3D / игр / CAD</label>
+        <select id="exp">
+          <option value="none">почти нет</option>
+          <option value="hobby">любительский</option>
+          <option value="study">учёба</option>
+          <option value="pro">профессиональный</option>
+        </select>
+        <p class="hint">Профессиональные 3D-художники в зачётную выборку не входят — это проверка отбора, не запрет интерфейса.</p>
+        <div class="actions" style="margin-top:1rem">
+          <button type="submit" class="accent">Начать</button>
+        </div>
+        <p class="error hint" id="intro-err"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-trial">
+    <p class="hint" id="progress"></p>
+    <div class="viewports">
+      <div class="pane">
+        <h2>Эталон</h2>
+        <div class="canvas-wrap" id="view-left"><div class="status" id="st-left"></div></div>
+      </div>
+      <div class="pane">
+        <h2>Сравнение</h2>
+        <div class="canvas-wrap" id="view-right"><div class="status" id="st-right"></div></div>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="scale">
+      <button type="button" data-r="1">1</button>
+      <button type="button" data-r="2">2</button>
+      <button type="button" data-r="3">3</button>
+      <button type="button" data-r="4">4</button>
+      <button type="button" data-r="5">5</button>
+    </div>
+    <div class="scale-labels">
+      <span>совсем не похожа</span>
+      <span id="scale-caption"></span>
+      <span>точная копия</span>
+    </div>
+    <div class="actions">
+      <button type="button" id="next-btn" class="accent" disabled>Далее</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-done">
+    <div class="card">
+      <h2>Спасибо</h2>
+      <p>Сессия <code id="done-code"></code></p>
+      <p>Код наблюдателя <code id="done-obs"></code></p>
+      <p>Оценок: <span id="done-n"></span></p>
+      <p class="hint">Можно закрыть окно. Данные уже на диске киоска.</p>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/kiosk.js?v=3"></script>
+</body>
+</html>

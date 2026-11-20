@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pler-metric"
+version = "2.1.0"
+description = "Native PLER-2.1 Windows bindings (vendored)"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pler_metric*"]
+
+[tool.setuptools.package-data]
+pler_metric = ["_native/windows-x64/*"]
