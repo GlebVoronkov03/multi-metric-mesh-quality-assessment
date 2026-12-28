@@ -68,6 +68,13 @@ def compute_msdm2(ref_path: str, dist_path: str) -> float:
     return _delegate("MSDM2", _fn, ref_path, dist_path)
 
 
+def compute_msdm2_mepp2(ref_path: str, dist_path: str) -> float:
+    """Reference MSDM2 (MEPP2 binary). Lower is better. NaN without the binary."""
+    from full_metrics import compute_msdm2_mepp2 as _fn
+
+    return _delegate("MSDM2 (MEPP2)", _fn, ref_path, dist_path)
+
+
 # ------------------------------------------------------------------ CMDM
 def compute_cmdm(ref_path: str, dist_path: str) -> float:
     """
@@ -198,6 +205,7 @@ compute_pointpca_plus = compute_pointpca_plus
 
 EXTERNAL_COMPUTE_MAP: dict[str, Callable] = {
     "MSDM2": compute_msdm2,
+    "MSDM2 (MEPP2)": compute_msdm2_mepp2,
     "CMDM": compute_cmdm,
     "PCQM": compute_pcqm,
     "3D-PSSIM": compute_3d_pssim,

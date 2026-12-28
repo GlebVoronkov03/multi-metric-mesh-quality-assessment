@@ -7,7 +7,9 @@ from __future__ import annotations
 import importlib.util
 import logging
 import math
+import shutil
 import sys
+import tempfile
 import time
 import contextlib
 import io
@@ -261,6 +263,44 @@ def compute_classic_metrics(ref_path: str, dist_path: str) -> Dict[str, float]:
     return out
 
 
+# ------------------------------------------- surface distances (Metro)
+METRO_METRICS = ("Metro Hausdorff", "Metro RMS", "Metro mean")
+METRO_SAMPLES = 200_000
+
+
+def compute_metro(ref_path: str, dist_path: str, samples: int = METRO_SAMPLES) -> Dict[str, float]:
+    """
+    Point-to-surface distances as in Metro (Cignoni et al., 1998), via PyMeshLab.
+
+    Both directions are sampled (vertices + `samples` points on faces). Values are
+    fractions of the reference bounding-box diagonal. Unlike the "(mm)" metrics,
+    meshes are not re-centred and distances are measured to the surface, not to
+    the nearest vertex, so re-tessellating the same shape gives ~0.
+    """
+    import pymeshlab
+
+    t0 = time.time()
+    ms = pymeshlab.MeshSet()
+    with tempfile.TemporaryDirectory(prefix="metro_") as tmp:
+        for i, path in enumerate((ref_path, dist_path)):
+            src = str(path)
+            if not src.isascii():  # MeshLab cannot open non-ASCII paths on Windows
+                src = str(shutil.copyfile(path, Path(tmp) / f"{i}{Path(path).suffix}"))
+            ms.load_new_mesh(src)
+    diag = ms.mesh(0).bounding_box().diagonal()
+    if not diag > 0:
+        raise ValueError("Metro: нулевой габарит эталона")
+    opts = dict(samplevert=True, sampleface=True, samplenum=samples)
+    d2r = ms.get_hausdorff_distance(sampledmesh=1, targetmesh=0, **opts)
+    r2d = ms.get_hausdorff_distance(sampledmesh=0, targetmesh=1, **opts)
+    logger.info("Metro за %.2f с", time.time() - t0)
+    return {
+        "Metro Hausdorff": float(max(d2r["max"], r2d["max"]) / diag),
+        "Metro RMS": float(math.sqrt((d2r["RMS"] ** 2 + r2d["RMS"] ** 2) / 2.0) / diag),
+        "Metro mean": float((d2r["mean"] + r2d["mean"]) / 2.0 / diag),
+    }
+
+
 # ----------------------------------------------------------- metric registry
 METRIC_DIRECTION = {
     "PLER-2.0 (complex)": "higher",
@@ -281,7 +321,11 @@ METRIC_DIRECTION = {
     "F-score 0.02": "higher",
     "F-score 0.05": "higher",
     "F-score 0.1": "higher",
+    "Metro Hausdorff": "lower",
+    "Metro RMS": "lower",
+    "Metro mean": "lower",
     "MSDM2": "lower",
+    "MSDM2 (MEPP2)": "lower",
     "CMDM": "lower",
     "PCQM": "lower",
     "3D-PSSIM": "higher",
@@ -312,7 +356,11 @@ METRIC_THEORETICAL_BOUNDS: Dict[str, tuple[float, float]] = {
     "F-score 0.02": (0.0, 1.0),
     "F-score 0.05": (0.0, 1.0),
     "F-score 0.1": (0.0, 1.0),
+    "Metro Hausdorff": (0.0, 1.0),       # доля диагонали габарита эталона
+    "Metro RMS": (0.0, 1.0),
+    "Metro mean": (0.0, 1.0),
     "MSDM2": (0.0, 1.0),
+    "MSDM2 (MEPP2)": (0.0, 1.0),
     "CMDM": (0.0, 1.0),
     "PCQM": (0.0, 1.0),
     "3D-PSSIM": (0.0, 1.0),
@@ -411,8 +459,20 @@ def compute_selected_metrics(
             if k in classic:
                 results[k] = classic[k]
 
+    if set(METRO_METRICS) & set(selected):
+        _notify("Metro…")
+        try:
+            metro = compute_metro(ref_path, dist_path)
+        except Exception as exc:
+            logger.warning("Metro: %s", exc)
+            metro = {}
+        for k in METRO_METRICS:
+            if k in selected:
+                results[k] = metro.get(k, float("nan"))
+
     external_names = {
         "MSDM2",
+        "MSDM2 (MEPP2)",
         "CMDM",
         "PCQM",
         "3D-PSSIM",

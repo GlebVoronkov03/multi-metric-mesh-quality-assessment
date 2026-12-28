@@ -83,6 +83,7 @@ streamlit run app.py
 | Метрика | На smoke QV |
 |---------|-------------|
 | Legacy PLER, PLER-2.1, Chamfer, Hausdorff, F-score, … | число |
+| Metro Hausdorff / RMS / mean, MSDM2 (MEPP2) | число |
 | MSDM2, 3D-PSSIM, PointPCA+, PQI, PCQM (fallback) | число |
 | HybridMQA, FMQM, GeodesicPSIM, CMDM | **NaN** + одно предупреждение (нет PNG / цветов) |
 
@@ -121,7 +122,9 @@ streamlit run app.py
 |---------|-------------|--------|
 | PLER geometry / TSI / PLER-2.0 complex | ↑ | legacy `metrics/PLER/_Metric_PLER+/` |
 | PLER-2.1 geometry / raw | ↑ | `vendor/pler_metric` + `pler.dll` |
-| MSDM2 | ↓ | порт кривизны (`full_metrics.py`) |
+| Metro Hausdorff / RMS / mean | ↓ | PyMeshLab, 200 000 точек в каждую сторону; доля диагонали эталона |
+| MSDM2 (MEPP2) | ↓ | эталонный `third_party/mepp2/bin/example_msdm2.exe`; без него NaN |
+| MSDM2 | ↓ | порт кривизны (`full_metrics.py`), шкала не совпадает с MSDM2 (MEPP2) |
 | PCQM | ↓ | `third_party/pcqm/bin/PCQM.exe` при наличии цветов; иначе fallback |
 | PQI | ↓ | `0.6*PCQM + 0.4*MSDM2` |
 | 3D-PSSIM | ↑ | порт depth+normal |
@@ -157,6 +160,7 @@ python scripts\setup_ml_metrics.py --hybridmqa-only
 | Порт 8501 занят | `streamlit run app.py --server.port 8502` |
 | PLER-2.1 = NaN | `pip install -e vendor`, проверьте `vendor/pler_metric/_native/windows-x64/pler.dll` |
 | HybridMQA = NaN | Нет текстуры **или** нет pytorch3d — ожидаемо на голой геометрии / Win без сборки |
+| MSDM2 (MEPP2) = NaN | Нет `third_party/mepp2/bin/example_msdm2.exe` (или задайте `MSDM2_EXE`); лимит времени — `MSDM2_TIMEOUT`, по умолчанию 3600 с |
 | PCQM = fallback warning | Нет цветов вершин — нормально; exe при этом может быть на месте |
 | Очень долго «Подготовка…» | Идёт тяжёлая метрика; смотрите прогресс по парам в UI |
 | Нет Sphere_2…13 в списке | Их нет в lean-клоне — скопируйте OBJ в `data/qv_sphere/` |
@@ -182,7 +186,7 @@ external_metrics.py    обёртки внешних метрик
 full_metrics.py        MSDM2, PCQM, 3D-PSSIM, PointPCA+, PQI, Geodesic
 ml_metrics.py          HybridMQA / FMQM subprocess
 vendor/pler_metric/    PLER-2.1 Windows
-third_party/*/bin/     PCQM.exe, GeodesicPSIM.exe
+third_party/*/bin/     PCQM.exe, GeodesicPSIM.exe, example_msdm2.exe
 data/qv_sphere/        smoke Sphere_1/8/14 (+ полный набор вручную)
 DataBase/              ваш датасет моделей
 scripts/setup_all.py   одна команда установки

@@ -42,6 +42,9 @@ third_party/geodesicpsim/**
 third_party/pcqm/**
 !third_party/pcqm/bin/
 !third_party/pcqm/bin/**
+third_party/mepp2/src/
+third_party/mepp2/build/
+third_party/mepp2/bin/example_msdm2
 !third_party/README.md
 
 # Large / non-smoke QV spheres (full set is local or copied manually)
