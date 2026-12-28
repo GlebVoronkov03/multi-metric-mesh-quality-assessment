@@ -7,6 +7,7 @@ This folder holds optional external metric backends.
 | Path | Purpose |
 |------|---------|
 | `pcqm/bin/PCQM.exe` + `L_data.txt` / `RegularGrid*.txt` | Official MEPP PCQM (Windows). Used when meshes have vertex colors. |
+| `mepp2/bin/example_msdm2.exe` | Reference MSDM2 from MEPP2 (Windows x64). Source, build and license: `mepp2/README.md`. |
 | `geodesicpsim/bin/GeodesicPSIM.exe` | Official GeodesicPSIM (Windows). Requires textures (PNG/JPG). |
 
 ## Cloned by `python scripts/setup_all.py` (or `setup_ml_metrics.py`)

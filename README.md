@@ -33,6 +33,7 @@ streamlit run app.py
 | `vendor/pler_metric` + `pler.dll` (PLER-2.1) | — |
 | `third_party/pcqm/bin/PCQM.exe` + grids | — |
 | `third_party/geodesicpsim/bin/GeodesicPSIM.exe` | — |
+| `third_party/mepp2/bin/example_msdm2.exe` (MSDM2 из MEPP2) | — |
 | Пустой `DataBase/` под ваш корпус | — |
 
 Полный QV (`Sphere_2`…`13`) и крупные HQ-меши в git **не** входят (размер / лимит GitHub). Скопируйте их локально — см. [SETUP.md](SETUP.md).
@@ -56,7 +57,9 @@ streamlit run app.py
 
 - **PLER** (legacy) и **PLER-2.1** (native DLL в `vendor/`)
 - Геометрия: Chamfer, Hausdorff, F-score, MSE, AAD, …
-- **MSDM2**, **3D-PSSIM**, **PointPCA+**, **PQI** — порты / композиты в `full_metrics.py`
+- **Metro** — расстояния «точка — поверхность» (Hausdorff, RMS, mean) через PyMeshLab, в долях диагонали эталона
+- **MSDM2 (MEPP2)** — эталонная реализация MSDM2 (`third_party/mepp2/bin/example_msdm2.exe`)
+- **MSDM2** (порт), **3D-PSSIM**, **PointPCA+**, **PQI** — порты / композиты в `full_metrics.py`
 - **PCQM** — официальный exe (с цветом) или геометрический fallback
 - **GeodesicPSIM**, **HybridMQA**, **FMQM**, **CMDM** — NaN без текстур/цветов, прогон не рвётся
 
@@ -99,4 +102,6 @@ pytest tests\test_integration.py -q
 - HybridMQA: [arshafiee/hybridmqa](https://github.com/arshafiee/hybridmqa) (CVPR 2025)
 - FMQM: [yyyykf/FMQM](https://github.com/yyyykf/FMQM)
 - GeodesicPSIM: [Qi-Yangsjtu/GeodesicPSIM](https://github.com/Qi-Yangsjtu/GeodesicPSIM)
+- MSDM2 (MEPP2): [MEPP-team/MEPP2](https://github.com/MEPP-team/MEPP2), GPL-3.0-or-later — см. `third_party/mepp2/README.md`
+- Metro: Cignoni et al., 1998; фильтр [PyMeshLab](https://github.com/cnr-isti-vclab/PyMeshLab)
 - PCQM: [MEPP-team/PCQM](https://github.com/MEPP-team/PCQM)

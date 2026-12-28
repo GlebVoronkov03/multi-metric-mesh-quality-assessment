@@ -386,9 +386,27 @@ F(\tau) = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precis
 
 ---
 
+#### 6.6.5. Metro: расстояния до поверхности
+
+**Оригинал:** Cignoni, Rocchini, Scopigno, 1998 (doi:10.1111/1467-8659.00236).  
+**В решении:** `metrics_core.compute_metro`, фильтр PyMeshLab `get_hausdorff_distance`.  
+**Направление:** ↓. **Единицы:** доля диагонали габаритного бокса эталона \(D\).
+
+В обе стороны берутся все вершины и ещё 200 000 точек на гранях; для каждой ищется расстояние до **поверхности** другой сетки:
+
+\[
+H = \frac{\max(d^{\max}_{D\to R},\, d^{\max}_{R\to D})}{D},\quad
+\mathrm{RMS} = \frac{1}{D}\sqrt{\frac{\mathrm{RMS}^2_{D\to R} + \mathrm{RMS}^2_{R\to D}}{2}},\quad
+\mathrm{mean} = \frac{\bar d_{D\to R} + \bar d_{R\to D}}{2D}
+\]
+
+**Отличие от Chamfer / Hausdorff / RMS (mm):** те измеряют расстояние между наборами вершин после совмещения центроидов вершин, поэтому меняются от одной лишь смены триангуляции. Metro не сдвигает сетки и на неизменной форме с другой триангуляцией даёт ≈ 0. Точки выбираются случайно: на 100 парах повторный расчёт отличался для RMS и mean на 0,15 % (медиана), для Hausdorff — до 4 %.
+
+---
+
 ### 6.7. MSDM2 (порт по кривизне)
 
-**Оригинал:** Lavoué et al., MSDM2, реализация в MEPP2 (GUI, не отдельный exe).  
+**Оригинал:** Lavoué, 2011 (doi:10.1111/j.1467-8659.2011.02017.x). Эталонная реализация — в разделе 6.7.1.  
 **В решении:** `full_metrics.compute_msdm2`.  
 **Направление:** ↓
 
@@ -398,6 +416,19 @@ F(\tau) = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precis
 4. На каждом масштабе считается структурное сходство (luminance × contrast × structure) полей кривизны. Итог — среднее \(1 - \mathrm{sim}\).
 
 **Отличие от оригинала:** нет MEPP2-кривизны по рёбрам и нет цветового канала. Это многошкальный порт, не гауссово ядро по расстоянию.
+
+---
+
+#### 6.7.1. MSDM2 (MEPP2) — эталонная реализация
+
+**В решении:** `full_metrics.compute_msdm2_mepp2`, программа `example_msdm2` из [MEPP2](https://github.com/MEPP-team/MEPP2), 3 уровня.  
+**Направление:** ↓
+
+1. Перед запуском сливаются дублированные вершины и удаляются неиспользуемые; форма не меняется. Иначе швы UV и нормалей читаются как разрывы.
+2. Если MEPP2 отклоняет очищенную сетку, берётся исходный файл (в журнал пишется предупреждение).
+3. Нет программы, ошибка или превышен лимит времени → **NaN**. Порт из 6.7 вместо неё не подставляется: шкалы разные. PQI по-прежнему использует порт.
+
+**Ограничения.** На плоских моделях кривизна везде нулевая, поэтому результат 0 при любом изменении контура. На некоторых сетках сравнение модели с самой собой даёт не 0: `suzanne.obj` — 0,168, `teapot.obj` — 0,083 (`stanford-bunny.obj` — 0). На эталонах в миллионы вершин расчёт занимает минуты.
 
 ---
 
@@ -562,7 +593,8 @@ MOS загружается из CSV (`data/mos.csv` или пользовате�
 |--------|-------------|
 | **PLER** | Высокая стоимость на больших мешах; trimesh может разворачивать OBJ в сотни тысяч вершин |
 | **Субсэмплинг** | Классические метрики стохастически аппроксимируют полное облако |
-| **MSDM2, 3D-PSSIM, PointPCA+** | Порты: у MSDM2 нет отдельного exe (MEPP2 GUI), у 3D-PSSIM нет публичного кода |
+| **MSDM2, 3D-PSSIM, PointPCA+** | Порты; эталонная версия первой — отдельная метрика «MSDM2 (MEPP2)», у 3D-PSSIM нет публичного кода |
+| **Metro** | Время резко растёт, если в сетке мало очень крупных треугольников |
 | **PCQM** | Официальный `PCQM.exe`, если собран; иначе feature fallback. Оба варианта — чем ниже, тем лучше |
 | **GeodesicPSIM / FMQM / HybridMQA / CMDM** | NaN без текстуры или реальных цветов вершин; прогон не прерывается |
 | **PointPCA+** | Сопоставление патчей без явной регистрации поверхностей |
@@ -585,7 +617,9 @@ MOS загружается из CSV (`data/mos.csv` или пользовате�
 | Метрика | Ссылка |
 |---------|--------|
 | PLER | Модуль `metrics/PLER/_Metric_PLER+/`, проект PLER-2.0 |
-| MSDM2, CMDM | Nehmé et al., MEPP2 — https://projet.liris.cnrs.fr/mepp/ |
+| MSDM2 | Lavoué, 2011, doi:10.1111/j.1467-8659.2011.02017.x; MEPP2 — https://github.com/MEPP-team/MEPP2 |
+| CMDM | Nehmé et al., MEPP2 — https://projet.liris.cnrs.fr/mepp/ |
+| Metro | Cignoni et al., 1998, doi:10.1111/1467-8659.00236 |
 | PCQM | Meynet et al., QoMEX 2020 — https://github.com/MEPP-team/PCQM |
 | HybridMQA | arshafiee et al., CVPR 2025 — https://github.com/arshafiee/hybridmqa |
 | FMQM | https://github.com/yyyykf/FMQM |
@@ -608,6 +642,8 @@ MOS загружается из CSV (`data/mos.csv` или пользовате�
 | AAD | ↓ | norm. units | Полная |
 | Chamfer, Hausdorff, Mean, Max, RMS, P95, Std | ↓ | mm | Полная |
 | F-score @ τ | ↑ | \([0, 1]\) | Полная |
+| Metro Hausdorff / RMS / mean | ↓ | доля диагонали | PyMeshLab, до поверхности |
+| MSDM2 (MEPP2) | ↓ | \([0, 1]\) | Эталонная, `example_msdm2` |
 | MSDM2 | ↓ | \([0, 1]\) | Порт по кривизне, 3 масштаба |
 | PCQM | ↓ | модель / \([0, 1]\) fallback | `PCQM.exe` или fallback |
 | 3D-PSSIM | ↑ | \([0, 1]\) | Порт depth+normal, 10 видов |
@@ -630,7 +666,8 @@ MOS загружается из CSV (`data/mos.csv` или пользовате�
         ├─► PLER ray casting ──► PLER dB, MSE
         ├─► TopologyAnalyzer ──► TSI, PLER-2.0 complex
         ├─► KDTree vertices ──► AAD, Chamfer, Hausdorff, F-score, …
-        └─► external_metrics ──► MSDM2, PCQM, 3D-PSSIM, …
+        ├─► PyMeshLab surface ──► Metro Hausdorff, RMS, mean
+        └─► external_metrics ──► MSDM2 (MEPP2), MSDM2, PCQM, 3D-PSSIM, …
                 │
                 ▼
          raw metrics vector q

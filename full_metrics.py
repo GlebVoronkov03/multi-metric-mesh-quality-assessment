@@ -4,6 +4,7 @@ Closer-to-original implementations of mesh/point quality metrics.
 Official binaries (when present):
   third_party/pcqm/**/PCQM.exe
   third_party/geodesicpsim/**/GeodesicPSIM.exe
+  third_party/mepp2/bin/example_msdm2(.exe)   reference MSDM2 from MEPP2
 
 MSDM2 / 3D-PSSIM / PointPCA+ are research-grade ports (no drop-in public
 library for the Streamlit batch path). PQI is 0.6*PCQM + 0.4*MSDM2
@@ -15,6 +16,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import warnings
@@ -135,6 +137,86 @@ def compute_msdm2(ref_path: str, dist_path: str) -> float:
         sim = float(np.clip(luminance * contrast * structure, 0, 1))
         scores.append(1.0 - sim)
     return float(np.mean(scores))
+
+
+# ----------------------------------------------- MSDM2, reference (MEPP2)
+_MSDM2_RE = re.compile(r"Calculated MSDM2\s*:\s*([-+0-9.eE]+)")
+
+
+def find_msdm2_exe() -> Optional[Path]:
+    """example_msdm2 from MEPP2: $MSDM2_EXE, then third_party/mepp2/bin, then PATH."""
+    env = os.environ.get("MSDM2_EXE")
+    if env and Path(env).is_file():
+        return Path(env)
+    name = "example_msdm2.exe" if os.name == "nt" else "example_msdm2"
+    local = THIRD / "mepp2" / "bin" / name
+    if local.is_file():
+        return local
+    found = shutil.which("example_msdm2")
+    return Path(found) if found else None
+
+
+def _clean_for_mepp2(src: str, dst: Path) -> None:
+    """Merge duplicated vertices and drop unreferenced ones; the surface is unchanged.
+
+    MEPP2 builds a half-edge mesh, so UV/normal seams stored as duplicated
+    vertices would otherwise be read as cracks in the surface.
+    """
+    mesh = trimesh.load(src, process=False, force="mesh")
+    mesh = trimesh.Trimesh(mesh.vertices, mesh.faces, process=False)
+    mesh.merge_vertices(merge_tex=True, merge_norm=True)
+    mesh.remove_unreferenced_vertices()
+    mesh.export(str(dst))
+
+
+def _run_msdm2(exe: Path, folder: Path, timeout: float) -> Optional[float]:
+    # Relative names: the binary cannot open non-ASCII paths on Windows.
+    proc = subprocess.run(
+        [str(exe), "ref.obj", "dist.obj"],
+        cwd=str(folder),
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=timeout,
+    )
+    m = _MSDM2_RE.search(proc.stdout or "")
+    return float(m.group(1)) if m else None
+
+
+def compute_msdm2_mepp2(ref_path: str, dist_path: str) -> float:
+    """
+    Reference MSDM2 (Lavoue 2011) computed by example_msdm2 from MEPP2, 3 levels.
+    Lower is better. NaN when the binary is missing or fails: the value is never
+    replaced by the port compute_msdm2(), the two scales are not comparable.
+    """
+    exe = find_msdm2_exe()
+    if exe is None:
+        _warn("MSDM2 (MEPP2)", "example_msdm2 не найден — NaN. См. third_party/mepp2/README.md.")
+        return float("nan")
+    timeout = float(os.environ.get("MSDM2_TIMEOUT", "3600"))
+    with tempfile.TemporaryDirectory(prefix="msdm2_") as tmp:
+        tdir = Path(tmp)
+        try:
+            _clean_for_mepp2(ref_path, tdir / "ref.obj")
+            _clean_for_mepp2(dist_path, tdir / "dist.obj")
+            score = _run_msdm2(exe, tdir, timeout)
+            if score is None:
+                # Merging can create non-manifold edges that MEPP2 rejects.
+                shutil.copyfile(ref_path, tdir / "ref.obj")
+                shutil.copyfile(dist_path, tdir / "dist.obj")
+                score = _run_msdm2(exe, tdir, timeout)
+                if score is not None:
+                    logger.warning(
+                        "MSDM2 (MEPP2): очищенная сетка отклонена, взят исходный файл (%s)",
+                        Path(dist_path).name,
+                    )
+        except subprocess.TimeoutExpired:
+            logger.warning("MSDM2 (MEPP2): превышен лимит %.0f с — NaN", timeout)
+            return float("nan")
+    if score is None:
+        logger.warning("MSDM2 (MEPP2): нет результата для %s — NaN", Path(dist_path).name)
+        return float("nan")
+    return score
 
 
 def _obj_to_ply(obj_path: str, ply_path: Path) -> bool:

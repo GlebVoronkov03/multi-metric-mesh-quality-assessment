@@ -156,12 +156,14 @@ worst.obj, medium.obj, good.obj
 | Chamfer (mm) | ↓ | Симметричный Chamfer |
 | Hausdorff (mm) | ↓ | Hausdorff distance |
 | F-score @ τ | ↑ | F-score при порогах 0.01–0.1 |
+| Metro Hausdorff / RMS / mean | ↓ | Расстояния до поверхности, доля диагонали эталона |
 | PSNR (dB) | ↑ | PSNR точечного облака |
 
 ### 4.2. Внешние (`external_metrics.py`)
 
 | Метрика | Требования |
 |---------|------------|
+| MSDM2 (MEPP2) | Эталонная; нужен `third_party/mepp2/bin/example_msdm2.exe` |
 | MSDM2, PCQM, 3D-PSSIM | Упрощённые реализации |
 | PointPCA+, PQI, GeodesicPSIM | scikit-learn / trimesh |
 | CMDM | Vertex colors (иначе NaN) |
